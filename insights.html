@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Insights - FinPulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0b0b0b;
+            --accent-neon: #00ff88;
+            --accent-yellow: #ffe600;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --terminal-green: #00ff41;
+            --danger-red: #ff003c;
+            --warning-yellow: #ffcc00;
+            --glow-green: 0 0 10px rgba(0, 255, 136, 0.7);
+            --glow-yellow: 0 0 10px rgba(255, 230, 0, 0.7);
+            --glow-red: 0 0 10px rgba(255, 0, 60, 0.7);
+            --font-mono: 'Share Tech Mono', monospace;
+            --font-pixel: 'Space Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Navigation */
+        .cyber-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: rgba(11, 11, 11, 0.95);
+            border-bottom: 1px solid var(--accent-neon);
+            z-index: 100;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: var(--font-pixel);
+            font-size: 1.5rem;
+            color: var(--accent-neon);
+            text-decoration: none;
+            animation: pulse 2s infinite;
+        }
+
+        .logo span {
+            color: var(--accent-yellow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            box-shadow: var(--glow-green);
+        }
+
+        .nav-link.active {
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        /* Insights Container */
+        .insights-container {
+            padding-top: 80px;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        .insights-header {
+            margin-bottom: 3rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .insights-title {
+            font-family: var(--font-pixel);
+            font-size: 2.5rem;
+            color: var(--accent-neon);
+            margin-bottom: 0.5rem;
+            animation: glitch 5s infinite;
+        }
+
+        .insights-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .summary-card {
+            background-color: var(--bg-secondary);
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .summary-card:hover {
+            border-color: var(--accent-neon);
+            box-shadow: var(--glow-green);
+            transform: translateY(-5px);
+        }
+
+        .summary-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .summary-period {
+            color: var(--accent-yellow);
+            font-family: var(--font-pixel);
+            font-size: 1.1rem;
+        }
+
+        .summary-date {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .summary-content {
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .summary-highlight {
+            color: var(--accent-neon);
+            font-weight: bold;
+        }
+
+        /* Terminal Section */
+        .terminal-section {
+            margin-bottom: 3rem;
+        }
+
+        .terminal-container {
+            background-color: #001a00;
+            border: 1px solid var(--terminal-green);
+            padding: 2rem;
+            font-family: var(--font-mono);
+            color: var(--terminal-green);
+            position: relative;
+            overflow: hidden;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .terminal-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent 50%, rgba(0, 255, 65, 0.1) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.3);
+        }
+
+        .terminal-title {
+            font-family: var(--font-pixel);
+            color: var(--terminal-green);
+            font-size: 1.2rem;
+        }
+
+        .terminal-controls {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .terminal-button {
+            padding: 0.25rem 0.75rem;
+            background-color: transparent;
+            border: 1px solid var(--terminal-green);
+            color: var(--terminal-green);
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .terminal-button:hover {
+            background-color: var(--terminal-green);
+            color: #001a00;
+        }
+
+        .terminal-line {
+            margin-bottom: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .terminal-prompt {
+            color: var(--accent-yellow);
+        }
+
+        .terminal-ai {
+            color: #00ccff;
+        }
+
+        .terminal-data {
+            color: #ff66ff;
+        }
+
+        .terminal-warning {
+            color: var(--warning-yellow);
+        }
+
+        .terminal-error {
+            color: var(--danger-red);
+        }
+
+        .terminal-success {
+            color: var(--terminal-green);
+        }
+
+        /* Insight Cards */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .insight-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid rgba(255, 230, 0, 0.3);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .insight-card.expanded {
+            border-color: var(--accent-yellow);
+            box-shadow: var(--glow-yellow);
+        }
+
+        .insight-header {
+            padding: 1.5rem;
+            background-color: rgba(255, 230, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .insight-title {
+            font-family: var(--font-pixel);
+            color: var(--accent-yellow);
+            font-size: 1.1rem;
+        }
+
+        .insight-category {
+            padding: 0.25rem 0.75rem;
+            background-color: var(--accent-yellow);
+            color: var(--bg-primary);
+            font-size: 0.8rem;
+            font-family: var(--font-pixel);
+        }
+
+        .insight-content {
+            padding: 0 1.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .insight-card.expanded .insight-content {
+            padding: 1.5rem;
+            max-height: 1000px;
+        }
+
+        .insight-item {
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255, 230, 0, 0.1);
+        }
+
+        .insight-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .insight-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .insight-value {
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: var(--font-mono);
+        }
+
+        .insight-reasoning {
+            background-color: rgba(0, 255, 136, 0.1);
+            padding: 1rem;
+            margin-top: 1rem;
+            border-left: 3px solid var(--accent-neon);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* AI Analysis Zone */
+        .ai-analysis {
+            background-color: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent-neon);
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .ai-analysis-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .ai-analysis-icon {
+            color: var(--accent-neon);
+            font-size: 1.5rem;
+        }
+
+        .ai-analysis-title {
+            font-family: var(--font-pixel);
+            color: var(--accent-neon);
+            font-size: 1.5rem;
+        }
+
+        .ai-analysis-output {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            font-family: var(--font-mono);
+            white-space: pre-wrap;
+            line-height: 1.6;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .ai-analysis-output::before {
+            content: 'AI_THOUGHT_PROCESS:';
+            display: block;
+            color: var(--terminal-green);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        /* LLM Integration Zone */
+        .llm-integration {
+            border: 2px dashed rgba(0, 255, 136, 0.5);
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .llm-integration::before {
+            content: 'FUTURE_LLM_INTEGRATION_POINT';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--bg-primary);
+            padding: 0 1rem;
+            color: var(--accent-neon);
+            font-size: 0.8rem;
+            font-family: var(--font-pixel);
+        }
+
+        .llm-textarea {
+            width: 100%;
+            min-height: 150px;
+            background-color: var(--bg-secondary);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            padding: 1rem;
+            margin: 1rem 0;
+            resize: vertical;
+        }
+
+        .llm-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .llm-button {
+            padding: 0.75rem 2rem;
+            background-color: transparent;
+            border: 1px solid var(--accent-neon);
+            color: var(--accent-neon);
+            font-family: var(--font-pixel);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .llm-button:hover {
+            background-color: var(--accent-neon);
+            color: var(--bg-primary);
+            box-shadow: var(--glow-green);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .insights-title {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                gap: 0.5rem;
+            }
+            
+            .nav-link {
+                padding: 0.3rem 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .insights-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .terminal-container {
+                padding: 1rem;
+            }
+            
+            .terminal-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-neon);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--terminal-green);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="cyber-nav">
+        <div class="nav-container">
+            <a href="index.html" class="logo">FIN<span>PULSE</span></a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">HOME</a>
+                <a href="dashboard.html" class="nav-link">DASHBOARD</a>
+                <a href="insights.html" class="nav-link active">INSIGHTS</a>
+                <a href="simulator.html" class="nav-link">SIMULATOR</a>
+                <a href="settings.html" class="nav-link">SETTINGS</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Insights Container -->
+    <div class="insights-container">
+        <!-- Header -->
+        <div class="insights-header">
+            <h1 class="insights-title">AI COGNITIVE ANALYSIS</h1>
+            <p class="insights-subtitle">Deep Learning Insights & Reasoning Engine</p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-period">DAILY CFO BRIEF</div>
+                    <div class="summary-date">2024-01-15</div>
+                </div>
+                <div class="summary-content">
+                    <p>• <span class="summary-highlight">Cash position stable</span> at $245,876</p>
+                    <p>• 3 high-priority alerts require attention</p>
+                    <p>• Inventory turnover rate: <span class="summary-highlight">45 days</span> (industry avg: 38)</p>
+                    <p>• Payment collection efficiency: <span class="summary-highlight">78%</span></p>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-period">WEEKLY ANALYSIS</div>
+                    <div class="summary-date">Week 02, 2024</div>
+                </div>
+                <div class="summary-content">
+                    <p>• Weekly burn rate: <span class="summary-highlight">$45,200</span></p>
+                    <p>• Cash runway: <span class="summary-highlight">5.4 months</span></p>
+                    <p>• Revenue recognition: <span class="summary-highlight">$189,450</span></p>
+                    <p>• Outstanding receivables: <span class="summary-highlight">$455,300</span></p>
+                </div>
+            </div>
+
+            <div class="summary-card">
+                <div class="summary-header">
+                    <div class="summary-period">RISK ASSESSMENT</div>
+                    <div class="summary-date">Updated: Today 14:30</div>
+                </div>
+                <div class="summary-content">
+                    <p>• Overall risk score: <span class="summary-highlight">MEDIUM</span></p>
+                    <p>• Liquidity risk: <span class="summary-highlight">LOW</span></p>
+                    <p>• Credit risk: <span class="summary-highlight">HIGH</span></p>
+                    <p>• Operational risk: <span class="summary-highlight">MEDIUM</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Terminal Section -->
+        <div class="terminal-section">
+            <div class="terminal-container">
+                <div class="terminal-header">
+                    <div class="terminal-title">AI_THOUGHT_PROCESS.log</div>
+                    <div class="terminal-controls">
+                        <button class="terminal-button" id="clear-terminal">CLEAR</button>
+                        <button class="terminal-button" id="export-log">EXPORT</button>
+                        <button class="terminal-button" id="refresh-log">REFRESH</button>
+                    </div>
+                </div>
+                <div class="terminal-content" id="terminal-content">
+                    <div class="terminal-line"><span class="terminal-prompt">$</span> <span class="terminal-ai">FinPulse_AI_CFO</span> v2.4.1 - Cognitive Analysis Module</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Initializing neural network models...</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Loading financial datasets: <span class="terminal-success">COMPLETE</span></div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Analyzing cash flow patterns...</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Pattern detected: <span class="terminal-data">Cyclical payment delays every 45-60 days</span></div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Risk factor identified: <span class="terminal-warning">Customer XYZ payment 45 days overdue</span></div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Correlation found: <span class="terminal-data">Inventory levels affect payment timing</span></div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Running Monte Carlo simulations...</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Simulation result: <span class="terminal-data">85% probability of cash shortfall in 30 days</span></div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Generating recommendations...</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-success">ANALYSIS_COMPLETE</span> - 3 actionable insights generated</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Reasoning chain established...</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> IF [payment_delay > 45 days] THEN [risk_score += 25]</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> IF [inventory_turnover > 60 days] THEN [cash_flow_impact = HIGH]</div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> Weighted decision matrix: <span class="terminal-data">Automated reminders = 0.87, Negotiation = 0.62</span></div>
+                    <div class="terminal-line"><span class="terminal-prompt">></span> <span class="terminal-ai">COGNITIVE_OUTPUT:</span> Execute immediate action on overdue accounts</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insight Cards -->
+        <div class="insights-grid">
+            <div class="insight-card" id="insight-1">
+                <div class="insight-header" onclick="toggleInsight('insight-1')">
+                    <div class="insight-title">CASH FLOW RISK ANALYSIS</div>
+                    <div class="insight-category">RISK</div>
+                </div>
+                <div class="insight-content">
+                    <div class="insight-item">
+                        <div class="insight-label">Primary Risk Factor</div>
+                        <div class="insight-value">Payment Collection Delays</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Impact Score</div>
+                        <div class="insight-value">8.5/10</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Probability</div>
+                        <div class="insight-value">85% within 30 days</div>
+                    </div>
+                    <div class="insight-reasoning">
+                        <strong>AI Reasoning:</strong> Historical data shows 45-60 day payment cycles correlate with 85% probability of cash flow disruption. Current receivables aging indicates $138K overdue beyond 60 days.
+                    </div>
+                </div>
+            </div>
+
+            <div class="insight-card" id="insight-2">
+                <div class="insight-header" onclick="toggleInsight('insight-2')">
+                    <div class="insight-title">INVENTORY OPTIMIZATION</div>
+                    <div class="insight-category">EFFICIENCY</div>
+                </div>
+                <div class="insight-content">
+                    <div class="insight-item">
+                        <div class="insight-label">Current Turnover</div>
+                        <div class="insight-value">45 days</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Industry Benchmark</div>
+                        <div class="insight-value">38 days</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Optimization Potential</div>
+                        <div class="insight-value">$28,500 capital release</div>
+                    </div>
+                    <div class="insight-reasoning">
+                        <strong>AI Reasoning:</strong> Machine learning models identify 15% excess safety stock. Reduction to industry average would free working capital without increasing stockout risk.
+                    </div>
+                </div>
+            </div>
+
+            <div class="insight-card" id="insight-3">
+                <div class="insight-header" onclick="toggleInsight('insight-3')">
+                    <div class="insight-title">PAYMENT TERMS OPTIMIZATION</div>
+                    <div class="insight-category">SAVINGS</div>
+                </div>
+                <div class="insight-content">
+                    <div class="insight-item">
+                        <div class="insight-label">Early Payment Discounts</div>
+                        <div class="insight-value">2% for 10-day payment</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Potential Savings</div>
+                        <div class="insight-value">$3,200 annually</div>
+                    </div>
+                    <div class="insight-item">
+                        <div class="insight-label">Affected Suppliers</div>
+                        <div class="insight-value">8 vendors identified</div>
+                    </div>
+                    <div class="insight-reasoning">
+                        <strong>AI Reasoning:</strong> Pattern analysis reveals consistent early payments to select vendors. Negotiating discounts could yield immediate savings with minimal cash flow impact.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Analysis Zone -->
+        <div class="ai-analysis">
+            <div class="ai-analysis-header">
+                <div class="ai-analysis-icon">🧠</div>
+                <h3 class="ai-analysis-title">DEEP LEARNING ANALYSIS</h3>
+            </div>
+            <div class="ai-analysis-output" id="ai-analysis-output">
+<!-- AI_AGENT_RESPONSE -->
+NEURAL_NETWORK_ANALYSIS v3.1
+============================
+
+INPUT_DATA:
+• Historical cash flow: 24 months
+• Payment patterns: 1,842 transactions
+• Market conditions: Q4 2023 - Q1 2024
+• Customer behavior: 45 clients
+
+MODEL_OUTPUT:
+1. PATTERN_RECOGNITION:
+   - Cyclical cash shortages every 45-60 days
+   - Seasonal spike in receivables during Q1
+   - Correlation: Inventory levels → Payment timing (r=0.78)
+
+2. RISK_ASSESSMENT:
+   - Credit risk: HIGH (Customer concentration > 30%)
+   - Liquidity risk: MEDIUM (Runway < 6 months)
+   - Operational risk: LOW (Process efficiency > 85%)
+
+3. PREDICTIVE_INSIGHTS:
+   - Probability of cash shortfall in 30 days: 85%
+   - Expected receivables collection: $189,450 (±12%)
+   - Optimal inventory reduction: 15% (confidence: 92%)
+
+4. RECOMMENDATION_MATRIX:
+   [Action]           [Impact]  [Confidence]
+   Automated reminders    HIGH        87%
+   Inventory optimization MEDIUM      92%
+   Payment negotiation    HIGH        78%
+
+CONCLUSION: Immediate action on overdue accounts yields highest ROI.
+            </div>
+        </div>
+
+        <!-- LLM Integration Zone -->
+        <div class="llm-integration">
+            <h3 style="color: var(--accent-neon); margin-bottom: 1rem; font-family: var(--font-pixel);">
+                LLM INTEGRATION INTERFACE
+            </h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                <!-- FUTURE_LLM_INTEGRATION_POINT -->
+                Connect to advanced language models for natural language queries and analysis
+            </p>
+            <textarea class="llm-textarea" placeholder="Enter your financial query here... (e.g., 'Analyze the impact of extending payment terms by 15 days')"></textarea>
+            <div>
+                <button class="llm-button" id="analyze-query">ANALYZE WITH AI</button>
+                <button class="llm-button" style="margin-left: 1rem;" id="clear-query">CLEAR</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle insight cards
+        function toggleInsight(cardId) {
+            const card = document.getElementById(cardId);
+            card.classList.toggle('expanded');
+        }
+
+        // Terminal functionality
+        document.getElementById('clear-terminal').addEventListener('click', function() {
+            document.getElementById('terminal-content').innerHTML = 
+                '<div class="terminal-line"><span class="terminal-prompt">$</span> <span class="terminal-ai">Terminal cleared.</span></div>' +
+                '<div class="terminal-line"><span class="terminal-prompt">></span> Ready for new analysis...</div>';
+        });
+
+        document.getElementById('export-log').addEventListener('click', function() {
+            this.textContent = 'EXPORTING...';
+            setTimeout(() => {
+                this.textContent = 'EXPORTED ✓';
+                setTimeout(() => this.textContent = 'EXPORT', 2000);
+            }, 1000);
+        });
+
+        document.getElementById('refresh-log').addEventListener('click', function() {
+            const newEntry = `
+                <div class="terminal-line"><span class="terminal-prompt">></span> ${new Date().toLocaleTimeString()} - Real-time analysis update</div>
+                <div class="terminal-line"><span class="terminal-prompt">></span> Detected pattern: <span class="terminal-data">Payment acceleration trend</span></div>
+            `;
+            document.getElementById('terminal-content').innerHTML += newEntry;
+        });
+
+        // LLM Integration
+        document.getElementById('analyze-query').addEventListener('click', function() {
+            const textarea = document.querySelector('.llm-textarea');
+            const query = textarea.value.trim();
+            
+            if (!query) {
+                alert('Please enter a query first');
+                return;
+            }
+
+            this.textContent = 'ANALYZING...';
+            
+            // Simulate AI analysis
+            setTimeout(() => {
+                const responses = [
+                    `QUERY: "${query}"\n\nANALYSIS: Based on current cash position and historical patterns, extending payment terms by 15 days would:\n• Improve supplier relationships\n• Increase cash runway by 12 days\n• Risk: Potential late fees of $1,200\n\nRECOMMENDATION: Proceed with 3 key suppliers only.`,
+                    `QUERY: "${query}"\n\nANALYSIS: The impact would be:\n• Short-term cash preservation: $45,200\n• Long-term cost: 2% relationship discount loss\n• Net effect: Positive if managed carefully\n\nACTION: Schedule supplier negotiations next week.`,
+                    `QUERY: "${query}"\n\nANALYSIS: Machine learning model predicts:\n• 78% probability of successful negotiation\n• $3,200 potential annual savings\n• Risk score increase: 15%\n\nDECISION: Recommended with monitoring.`
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                
+                // Update AI analysis output
+                document.getElementById('ai-analysis-output').innerHTML = 
+                    `<!-- AI_AGENT_RESPONSE -->\n${randomResponse}`;
+                
+                this.textContent = 'ANALYSIS COMPLETE ✓';
+                setTimeout(() => this.textContent = 'ANALYZE WITH AI', 2000);
+                
+                // Clear textarea
+                textarea.value = '';
+            }, 2000);
+        });
+
+        document.getElementById('clear-query').addEventListener('click', function() {
+            document.querySelector('.llm-textarea').value = '';
+        });
+
+        // Auto-update terminal with simulated AI thinking
+        function addTerminalEntry() {
+            const entries = [
+                'Running predictive models...',
+                'Pattern analysis in progress...',
+                'Updating risk scores...',
+                'Generating new insights...',
+                'Monitoring real-time transactions...'
+            ];
+            
+            const randomEntry = entries[Math.floor(Math.random() * entries.length)];
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const newLine = `<div class="terminal-line"><span class="terminal-prompt">></span> [${timestamp}] ${randomEntry}</div>`;
+            document.getElementById('terminal-content').innerHTML += newLine;
+            
+            // Scroll to bottom
+            const terminalContent = document.getElementById('terminal-content');
+            terminalContent.scrollTop = terminalContent.scrollHeight;
+        }
+
+        // Initialize all insight cards as collapsed
+        document.addEventListener('DOMContentLoaded', () => {
+            ['insight-1', 'insight-2', 'insight-3'].forEach(id => {
+                const card = document.getElementById(id);
+                card.classList.remove('expanded');
+            });
+
+            // Auto-update terminal every 10 seconds
+            setInterval(addTerminalEntry, 10000);
+
+            // Navigation active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

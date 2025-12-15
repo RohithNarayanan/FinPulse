@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinPulse — AI Cash Flow Guardian</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0b0b0b;
+            --accent-neon: #00ff88;
+            --accent-yellow: #ffe600;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --terminal-green: #00ff41;
+            --danger-red: #ff003c;
+            --glow-green: 0 0 10px rgba(0, 255, 136, 0.7);
+            --glow-yellow: 0 0 10px rgba(255, 230, 0, 0.7);
+            --font-mono: 'Share Tech Mono', monospace;
+            --font-pixel: 'Space Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* CRT Scanlines Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%,
+                rgba(0, 0, 0, 0.25) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Pixel Border */
+        .pixel-border {
+            border: 2px solid var(--accent-neon);
+            position: relative;
+            box-shadow: var(--glow-green);
+        }
+
+        .pixel-border::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border: 1px solid var(--accent-neon);
+            opacity: 0.5;
+        }
+
+        /* Glitch Animation */
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* Navigation */
+        .cyber-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: rgba(11, 11, 11, 0.95);
+            border-bottom: 1px solid var(--accent-neon);
+            z-index: 100;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: var(--font-pixel);
+            font-size: 1.5rem;
+            color: var(--accent-neon);
+            text-decoration: none;
+            animation: pulse 2s infinite;
+        }
+
+        .logo span {
+            color: var(--accent-yellow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            box-shadow: var(--glow-green);
+        }
+
+        .nav-link.active {
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, rgba(11, 11, 11, 0.9), rgba(0, 0, 0, 0.9));
+            position: relative;
+            padding-top: 80px;
+        }
+
+        .hero-content {
+            text-align: center;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .glitch-heading {
+            font-family: var(--font-pixel);
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            animation: glitch 3s infinite;
+            color: var(--accent-neon);
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.8);
+        }
+
+        .typing-subtitle {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            min-height: 2rem;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: var(--accent-neon);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+        }
+
+        /* Sections */
+        .section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-family: var(--font-pixel);
+            font-size: 2.5rem;
+            color: var(--accent-yellow);
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-yellow), transparent);
+        }
+
+        /* Feature Cards */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .feature-card {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            border-color: var(--accent-neon);
+            box-shadow: var(--glow-green);
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--accent-neon);
+            margin-bottom: 1rem;
+        }
+
+        .feature-title {
+            font-family: var(--font-pixel);
+            font-size: 1.5rem;
+            color: var(--accent-yellow);
+            margin-bottom: 1rem;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* CTA Button */
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background-color: transparent;
+            color: var(--accent-neon);
+            border: 2px solid var(--accent-neon);
+            font-family: var(--font-pixel);
+            font-size: 1.2rem;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            margin-top: 2rem;
+        }
+
+        .cta-button:hover {
+            background-color: var(--accent-neon);
+            color: var(--bg-primary);
+            box-shadow: var(--glow-green);
+            animation: pulse 1s infinite;
+        }
+
+        /* Dashboard Elements */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-secondary);
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .kpi-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-family: var(--font-pixel);
+            font-size: 2rem;
+            color: var(--accent-neon);
+        }
+
+        .risk-high {
+            color: var(--danger-red);
+            animation: pulse 1s infinite;
+        }
+
+        .risk-medium {
+            color: var(--accent-yellow);
+        }
+
+        .risk-low {
+            color: var(--terminal-green);
+        }
+
+        /* Chart Placeholders */
+        .chart-container {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(255, 230, 0, 0.3);
+            min-height: 300px;
+            position: relative;
+        }
+
+        .chart-placeholder {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 200px;
+            margin-top: 2rem;
+        }
+
+        .chart-bar {
+            width: 40px;
+            background: linear-gradient(to top, var(--accent-neon), var(--terminal-green));
+            position: relative;
+            animation: pulse 2s infinite alternate;
+        }
+
+        .chart-bar:nth-child(odd) {
+            height: 70%;
+        }
+
+        .chart-bar:nth-child(even) {
+            height: 40%;
+        }
+
+        /* Alert Panel */
+        .alert-panel {
+            background-color: rgba(255, 0, 60, 0.1);
+            border: 1px solid var(--danger-red);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .alert-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 0, 60, 0.2), transparent);
+            animation: pulse 2s infinite;
+        }
+
+        .alert-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-icon {
+            color: var(--danger-red);
+            font-size: 1.5rem;
+            animation: blink 1s infinite;
+        }
+
+        /* AI Output Zone */
+        .ai-output {
+            background-color: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--terminal-green);
+            padding: 2rem;
+            margin: 2rem 0;
+            font-family: var(--font-mono);
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .ai-output::before {
+            content: 'AI_AGENT_RESPONSE:';
+            display: block;
+            color: var(--terminal-green);
+            font-size: 0.8rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        /* Simulator Controls */
+        .simulator-controls {
+            display: grid;
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .slider-container {
+            background-color: var(--bg-secondary);
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-value {
+            color: var(--accent-neon);
+            font-family: var(--font-pixel);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-primary);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-neon);
+            cursor: pointer;
+            box-shadow: var(--glow-green);
+        }
+
+        /* Toggle Switches */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: .4s;
+            border: 1px solid var(--accent-neon);
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 3px;
+            background-color: var(--accent-neon);
+            transition: .4s;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: rgba(0, 255, 136, 0.2);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .glitch-heading {
+                font-size: 2.5rem;
+            }
+            
+            .nav-links {
+                gap: 0.5rem;
+            }
+            
+            .nav-link {
+                padding: 0.3rem 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .section {
+                padding: 3rem 1rem;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Page Container */
+        .page-container {
+            padding-top: 80px;
+            min-height: 100vh;
+        }
+
+        /* Terminal Style */
+        .terminal {
+            background-color: #001a00;
+            border: 1px solid var(--terminal-green);
+            padding: 2rem;
+            font-family: var(--font-mono);
+            color: var(--terminal-green);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .terminal::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                transparent 50%,
+                rgba(0, 255, 65, 0.1) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+        }
+
+        .terminal-line {
+            margin-bottom: 0.5rem;
+        }
+
+        .terminal-prompt {
+            color: var(--accent-yellow);
+        }
+
+        /* Loading Bar */
+        .loading-bar {
+            width: 100%;
+            height: 4px;
+            background-color: var(--bg-secondary);
+            margin: 2rem 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-neon), var(--terminal-green));
+            width: 0%;
+            animation: loading 2s infinite;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; left: 0; }
+            50% { width: 100%; left: 0; }
+            100% { width: 0%; left: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="cyber-nav">
+        <div class="nav-container">
+            <a href="index.html" class="logo">FIN<span>PULSE</span></a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">HOME</a>
+                <a href="dashboard.html" class="nav-link">DASHBOARD</a>
+                <a href="insights.html" class="nav-link">INSIGHTS</a>
+                <a href="simulator.html" class="nav-link">SIMULATOR</a>
+                <a href="settings.html" class="nav-link">SETTINGS</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="glitch-heading">FINPULSE — YOUR ALWAYS-ON AI CFO</h1>
+            <div class="typing-subtitle" id="typing-subtitle">
+                <span id="typed-text"></span><span class="cursor"></span>
+            </div>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <a href="dashboard.html" class="cta-button">ENTER CFO DASHBOARD</a>
+        </div>
+    </section>
+
+    <!-- Problem Section -->
+    <section class="section">
+        <h2 class="section-title">THE PROBLEM</h2>
+        <div class="terminal">
+            <div class="terminal-line"><span class="terminal-prompt">$</span> MSME Cash Flow Analysis</div>
+            <div class="terminal-line"><span class="terminal-prompt">></span> 82% of MSME failures linked to cash flow issues</div>
+            <div class="terminal-line"><span class="terminal-prompt">></span> Average 45-day payment delays detected</div>
+            <div class="terminal-line"><span class="terminal-prompt">></span> Manual forecasting error rate: 23%</div>
+            <div class="terminal-line"><span class="terminal-prompt">></span> Real-time risk detection: UNAVAILABLE</div>
+        </div>
+    </section>
+
+    <!-- Solution Section -->
+    <section class="section">
+        <h2 class="section-title">THE SOLUTION</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">$</div>
+                <h3 class="feature-title">CASH FLOW FORECASTING</h3>
+                <p class="feature-desc">AI-powered predictive modeling with 95% accuracy. Real-time cash position tracking and automated scenario analysis.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚠️</div>
+                <h3 class="feature-title">RISK DETECTION</h3>
+                <p class="feature-desc">Anomaly detection engine monitors 50+ risk factors. Early warning system with predictive alerts.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">AUTONOMOUS AI ACTIONS</h3>
+                <p class="feature-desc">Automated payment reminders, invoice chasing, and smart recommendations. Your AI CFO never sleeps.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Output Zone -->
+    <section class="section">
+        <h2 class="section-title">LIVE AI ANALYSIS</h2>
+        <div class="ai-output" id="ai-output">
+<!-- AI_AGENT_RESPONSE -->
+Initializing FinPulse AI CFO System...
+System Time: 2024-Q1
+Connected Data Sources: 3/3
+Analysis Complete.
+
+RECOMMENDATION: Review accounts receivable aging > 45 days
+PRIORITY: HIGH
+ACTION: Automated reminders scheduled for tomorrow 9:00 AM
+IMPACT: Estimated $45,000 cash inflow acceleration
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="section" style="border-top: 1px solid rgba(0,255,136,0.3); padding-top: 2rem; text-align: center;">
+        <div class="terminal" style="background-color: transparent; border: none; padding: 1rem;">
+            <div class="terminal-line">FINPULSE AI CFO SYSTEM v2.4.1</div>
+            <div class="terminal-line">STATUS: <span style="color: var(--terminal-green);">OPERATIONAL</span></div>
+            <div class="terminal-line">© 2024 FinPulse Technologies. All systems nominal.</div>
+        </div>
+    </footer>
+
+    <script>
+        // Typing Effect
+        const texts = [
+            "AUTONOMOUS CASH FLOW GUARDIAN FOR MSMEs",
+            "REAL-TIME FINANCIAL PREDICTIVE ANALYTICS",
+            "AGENTIC AI-POWERED VIRTUAL CFO",
+            "NEVER MISS A PAYMENT. NEVER RUN OUT OF CASH."
+        ];
+        let textIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingSpeed = 50;
+        const deletingSpeed = 30;
+        const pauseBetween = 1500;
+
+        function typeText() {
+            const currentText = texts[textIndex];
+            const typedElement = document.getElementById('typed-text');
+            
+            if (!isDeleting) {
+                typedElement.textContent = currentText.substring(0, charIndex + 1);
+                charIndex++;
+                
+                if (charIndex === currentText.length) {
+                    isDeleting = true;
+                    setTimeout(typeText, pauseBetween);
+                    return;
+                }
+            } else {
+                typedElement.textContent = currentText.substring(0, charIndex - 1);
+                charIndex--;
+                
+                if (charIndex === 0) {
+                    isDeleting = false;
+                    textIndex = (textIndex + 1) % texts.length;
+                }
+            }
+            
+            setTimeout(typeText, isDeleting ? deletingSpeed : typingSpeed);
+        }
+
+        // Initialize typing effect
+        document.addEventListener('DOMContentLoaded', () => {
+            typeText();
+            
+            // Simulate AI response updates
+            setInterval(() => {
+                const aiOutput = document.getElementById('ai-output');
+                const responses = [
+                    "ANALYSIS: Inventory turnover below industry average\nRECOMMENDATION: Reduce safety stock by 15%\nIMPACT: $28,500 working capital release",
+                    "ALERT: Large payment due in 3 days\nACTION: Auto-transfer scheduled\nCONFIRMATION: Funds allocated",
+                    "PREDICTION: 30-day cash surplus detected\nRECOMMENDATION: Early supplier payment discount\nSAVINGS: $3,200 potential"
+                ];
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                aiOutput.innerHTML = `<!-- AI_AGENT_RESPONSE -->\n${randomResponse}`;
+            }, 8000);
+        });
+
+        // Navigation active state
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Glitch effect on heading hover
+        document.querySelector('.glitch-heading').addEventListener('mouseenter', function() {
+            this.style.animation = 'glitch 0.5s infinite';
+        });
+
+        document.querySelector('.glitch-heading').addEventListener('mouseleave', function() {
+            this.style.animation = 'glitch 3s infinite';
+        });
+    </script>
+</body>
+</html>

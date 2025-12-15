@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What-If Simulator - FinPulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0b0b0b;
+            --accent-neon: #00ff88;
+            --accent-yellow: #ffe600;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --terminal-green: #00ff41;
+            --danger-red: #ff003c;
+            --warning-yellow: #ffcc00;
+            --glow-green: 0 0 10px rgba(0, 255, 136, 0.7);
+            --glow-yellow: 0 0 10px rgba(255, 230, 0, 0.7);
+            --glow-red: 0 0 10px rgba(255, 0, 60, 0.7);
+            --font-mono: 'Share Tech Mono', monospace;
+            --font-pixel: 'Space Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+            background-size: 100% 4px;
+            z-index: 1000;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        /* Navigation */
+        .cyber-nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background-color: rgba(11, 11, 11, 0.95);
+            border-bottom: 1px solid var(--accent-neon);
+            z-index: 100;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-family: var(--font-pixel);
+            font-size: 1.5rem;
+            color: var(--accent-neon);
+            text-decoration: none;
+            animation: pulse 2s infinite;
+        }
+
+        .logo span {
+            color: var(--accent-yellow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            box-shadow: var(--glow-green);
+        }
+
+        .nav-link.active {
+            color: var(--accent-neon);
+            border: 1px solid var(--accent-neon);
+            background: rgba(0, 255, 136, 0.1);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        @keyframes recalc {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Simulator Container */
+        .simulator-container {
+            padding-top: 80px;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 100px 20px 40px;
+        }
+
+        .simulator-header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .simulator-title {
+            font-family: var(--font-pixel);
+            font-size: 2.5rem;
+            color: var(--accent-neon);
+            margin-bottom: 0.5rem;
+            animation: glitch 5s infinite;
+        }
+
+        .simulator-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Base Scenario */
+        .base-scenario {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .base-scenario-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .base-scenario-title {
+            font-family: var(--font-pixel);
+            color: var(--accent-neon);
+            font-size: 1.3rem;
+        }
+
+        .base-values {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .base-value-item {
+            text-align: center;
+        }
+
+        .base-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .base-value {
+            font-family: var(--font-pixel);
+            color: var(--accent-neon);
+            font-size: 1.5rem;
+        }
+
+        /* Controls Grid */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .control-card {
+            background-color: var(--bg-secondary);
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 230, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .control-card:hover {
+            border-color: var(--accent-yellow);
+            box-shadow: var(--glow-yellow);
+        }
+
+        .control-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .control-title {
+            font-family: var(--font-pixel);
+            color: var(--accent-yellow);
+            font-size: 1.1rem;
+        }
+
+        .control-icon {
+            font-size: 1.5rem;
+            color: var(--accent-yellow);
+        }
+
+        /* Slider Styles */
+        .slider-container {
+            margin: 1.5rem 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-value {
+            color: var(--accent-neon);
+            font-family: var(--font-pixel);
+            font-size: 1.2rem;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            padding: 0.5rem 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 4px;
+            -webkit-appearance: none;
+            background: linear-gradient(to right, var(--bg-primary), var(--accent-neon));
+            border-radius: 2px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--accent-neon);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: var(--glow-green);
+            transition: all 0.3s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-ticks {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Simulation Results */
+        .results-container {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .results-title {
+            font-family: var(--font-pixel);
+            color: var(--accent-neon);
+            font-size: 1.5rem;
+        }
+
+        .recalc-button {
+            padding: 0.5rem 1.5rem;
+            background-color: transparent;
+            border: 1px solid var(--accent-neon);
+            color: var(--accent-neon);
+            font-family: var(--font-pixel);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .recalc-button:hover {
+            background-color: var(--accent-neon);
+            color: var(--bg-primary);
+            box-shadow: var(--glow-green);
+        }
+
+        .recalc-button.recalculating {
+            animation: recalc 0.5s ease;
+            background-color: var(--accent-neon);
+            color: var(--bg-primary);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .result-card {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 1.5rem;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .result-card.highlight {
+            border-color: var(--accent-yellow);
+            box-shadow: var(--glow-yellow);
+            animation: pulse 2s infinite;
+        }
+
+        .result-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-value {
+            font-family: var(--font-pixel);
+            font-size: 2rem;
+            color: var(--accent-neon);
+            margin-bottom: 0.5rem;
+        }
+
+        .result-change {
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .change-positive {
+            color: var(--terminal-green);
+        }
+
+        .change-negative {
+            color: var(--danger-red);
+        }
+
+        /* Risk Indicator */
+        .risk-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 2px;
+            font-family: var(--font-pixel);
+            margin-top: 0.5rem;
+        }
+
+        .risk-low {
+            background-color: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--terminal-green);
+            color: var(--terminal-green);
+        }
+
+        .risk-medium {
+            background-color: rgba(255, 204, 0, 0.1);
+            border: 1px solid var(--warning-yellow);
+            color: var(--warning-yellow);
+            animation: pulse 2s infinite;
+        }
+
+        .risk-high {
+            background-color: rgba(255, 0, 60, 0.1);
+            border: 1px solid var(--danger-red);
+            color: var(--danger-red);
+            animation: blink 1s infinite;
+        }
+
+        /* Visualization */
+        .visualization {
+            background-color: var(--bg-secondary);
+            padding: 2rem;
+            border: 1px solid rgba(255, 230, 0, 0.3);
+            margin-bottom: 3rem;
+        }
+
+        .viz-title {
+            font-family: var(--font-pixel);
+            color: var(--accent-yellow);
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .viz-comparison {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 200px;
+            padding: 2rem 0;
+        }
+
+        .viz-bar {
+            width: 80px;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .viz-bar.base {
+            background: linear-gradient(to top, var(--accent-neon), transparent);
+        }
+
+        .viz-bar.simulated {
+            background: linear-gradient(to top, var(--accent-yellow), transparent);
+        }
+
+        .viz-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        .viz-value {
+            position: absolute;
+            top: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-primary);
+            font-family: var(--font-pixel);
+            font-size: 0.9rem;
+        }
+
+        /* Action Panel */
+        .action-panel {
+            background-color: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent-neon);
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .action-title {
+            font-family: var(--font-pixel);
+            color: var(--accent-neon);
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-button {
+            padding: 0.75rem 2rem;
+            background-color: transparent;
+            border: 1px solid var(--accent-neon);
+            color: var(--accent-neon);
+            font-family: var(--font-pixel);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .action-button:hover {
+            background-color: var(--accent-neon);
+            color: var(--bg-primary);
+            box-shadow: var(--glow-green);
+        }
+
+        .action-button.save {
+            border-color: var(--terminal-green);
+            color: var(--terminal-green);
+        }
+
+        .action-button.save:hover {
+            background-color: var(--terminal-green);
+            color: var(--bg-primary);
+        }
+
+        .action-button.reset {
+            border-color: var(--danger-red);
+            color: var(--danger-red);
+        }
+
+        .action-button.reset:hover {
+            background-color: var(--danger-red);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .simulator-title {
+                font-size: 2rem;
+            }
+            
+            .nav-links {
+                gap: 0.5rem;
+            }
+            
+            .nav-link {
+                padding: 0.3rem 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .controls-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .viz-comparison {
+                flex-direction: column;
+                align-items: center;
+                height: auto;
+                gap: 2rem;
+            }
+            
+            .viz-bar {
+                width: 60px;
+                height: 150px !important;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .action-button {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        /* Status Message */
+        .status-message {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--accent-neon);
+            color: var(--accent-neon);
+            font-family: var(--font-pixel);
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            box-shadow: var(--glow-green);
+        }
+
+        .status-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="cyber-nav">
+        <div class="nav-container">
+            <a href="index.html" class="logo">FIN<span>PULSE</span></a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">HOME</a>
+                <a href="dashboard.html" class="nav-link">DASHBOARD</a>
+                <a href="insights.html" class="nav-link">INSIGHTS</a>
+                <a href="simulator.html" class="nav-link active">SIMULATOR</a>
+                <a href="settings.html" class="nav-link">SETTINGS</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Simulator Container -->
+    <div class="simulator-container">
+        <!-- Header -->
+        <div class="simulator-header">
+            <h1 class="simulator-title">WHAT-IF FINANCIAL SIMULATOR</h1>
+            <p class="simulator-subtitle">
+                Test financial scenarios in real-time. Adjust parameters below to see immediate impact on cash flow, risk levels, and financial health.
+            </p>
+        </div>
+
+        <!-- Base Scenario -->
+        <div class="base-scenario">
+            <div class="base-scenario-header">
+                <div class="base-scenario-title">CURRENT SCENARIO</div>
+                <div class="time-stamp" id="simulation-time">Simulation ID: SIM-2024-01-15-001</div>
+            </div>
+            <div class="base-values">
+                <div class="base-value-item">
+                    <div class="base-label">Cash Balance</div>
+                    <div class="base-value" id="base-cash">$245,876</div>
+                </div>
+                <div class="base-value-item">
+                    <div class="base-label">Monthly Burn</div>
+                    <div class="base-value" id="base-burn">$45,200</div>
+                </div>
+                <div class="base-value-item">
+                    <div class="base-label">Risk Level</div>
+                    <div class="risk-indicator risk-medium" id="base-risk">MEDIUM</div>
+                </div>
+                <div class="base-value-item">
+                    <div class="base-label">Runway</div>
+                    <div class="base-value" id="base-runway">5.4 months</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Grid -->
+        <div class="controls-grid">
+            <!-- Payment Delay Control -->
+            <div class="control-card">
+                <div class="control-header">
+                    <div class="control-title">PAYMENT DELAY DAYS</div>
+                    <div class="control-icon">⏰</div>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+                    Simulate extending or reducing payment collection periods
+                </p>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Days to Collect Payment</span>
+                        <span class="slider-value" id="delay-value">45 days</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" 
+                               id="delay-slider" 
+                               min="15" 
+                               max="90" 
+                               value="45" 
+                               step="5">
+                    </div>
+                    <div class="slider-ticks">
+                        <span>15d</span>
+                        <span>30d</span>
+                        <span>45d</span>
+                        <span>60d</span>
+                        <span>90d</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Discount Control -->
+            <div class="control-card">
+                <div class="control-header">
+                    <div class="control-title">EARLY PAYMENT DISCOUNT</div>
+                    <div class="control-icon">💸</div>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+                    Offer discounts for faster payments
+                </p>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Discount Percentage</span>
+                        <span class="slider-value" id="discount-value">0%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" 
+                               id="discount-slider" 
+                               min="0" 
+                               max="5" 
+                               value="0" 
+                               step="0.5">
+                    </div>
+                    <div class="slider-ticks">
+                        <span>0%</span>
+                        <span>1%</span>
+                        <span>2%</span>
+                        <span>3%</span>
+                        <span>5%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Control -->
+            <div class="control-card">
+                <div class="control-header">
+                    <div class="control-title">INVENTORY REORDER DELAY</div>
+                    <div class="control-icon">📦</div>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+                    Adjust inventory management timing
+                </p>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Reorder Delay Days</span>
+                        <span class="slider-value" id="inventory-value">30 days</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" 
+                               id="inventory-slider" 
+                               min="7" 
+                               max="60" 
+                               value="30" 
+                               step="7">
+                    </div>
+                    <div class="slider-ticks">
+                        <span>7d</span>
+                        <span>14d</span>
+                        <span>30d</span>
+                        <span>45d</span>
+                        <span>60d</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expense Control -->
+            <div class="control-card">
+                <div class="control-header">
+                    <div class="control-title">OPERATING EXPENSE ADJUSTMENT</div>
+                    <div class="control-icon">📊</div>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+                    Simulate cost reduction or increase scenarios
+                </p>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span>Monthly Expense Change</span>
+                        <span class="slider-value" id="expense-value">0%</span>
+                    </div>
+                    <div class="slider-wrapper">
+                        <input type="range" 
+                               id="expense-slider" 
+                               min="-20" 
+                               max="20" 
+                               value="0" 
+                               step="5">
+                    </div>
+                    <div class="slider-ticks">
+                        <span>-20%</span>
+                        <span>-10%</span>
+                        <span>0%</span>
+                        <span>+10%</span>
+                        <span>+20%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Simulation Results -->
+        <div class="results-container">
+            <div class="results-header">
+                <div class="results-title">SIMULATION RESULTS</div>
+                <button class="recalc-button" id="recalc-button">RECALCULATE</button>
+            </div>
+            <div class="results-grid">
+                <div class="result-card" id="result-cash">
+                    <div class="result-label">New Cash Balance</div>
+                    <div class="result-value" id="sim-cash-value">$245,876</div>
+                    <div class="result-change">
+                        <span id="cash-change">+$0 (0%)</span>
+                    </div>
+                </div>
+                <div class="result-card" id="result-risk">
+                    <div class="result-label">Risk Level Change</div>
+                    <div class="risk-indicator risk-medium" id="sim-risk-value">MEDIUM</div>
+                    <div class="result-change">
+                        <span id="risk-change">No change</span>
+                    </div>
+                </div>
+                <div class="result-card highlight" id="result-runway">
+                    <div class="result-label">Cash Runway</div>
+                    <div class="result-value" id="sim-runway-value">5.4 months</div>
+                    <div class="result-change">
+                        <span id="runway-change">+0.0 months</span>
+                    </div>
+                </div>
+                <div class="result-card" id="result-impact">
+                    <div class="result-label">Total Impact</div>
+                    <div class="result-value" id="sim-impact-value">$0</div>
+                    <div class="result-change">
+                        <span id="impact-change">Neutral</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Visualization -->
+        <div class="visualization">
+            <h3 class="viz-title">IMPACT VISUALIZATION</h3>
+            <div class="viz-comparison">
+                <div class="viz-bar base" id="viz-base" style="height: 180px;">
+                    <div class="viz-value" id="viz-base-value">$245,876</div>
+                    <div class="viz-label">Current</div>
+                </div>
+                <div class="viz-bar simulated" id="viz-sim" style="height: 180px;">
+                    <div class="viz-value" id="viz-sim-value">$245,876</div>
+                    <div class="viz-label">Simulated</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Panel -->
+        <div class="action-panel">
+            <h3 class="action-title">SCENARIO ACTIONS</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                Apply this scenario to your actual financial plan or save for future reference
+            </p>
+            <div class="action-buttons">
+                <button class="action-button" id="apply-scenario">APPLY TO FINANCIAL PLAN</button>
+                <button class="action-button save" id="save-scenario">SAVE SCENARIO</button>
+                <button class="action-button reset" id="reset-scenario">RESET TO DEFAULT</button>
+                <button class="action-button" id="export-scenario">EXPORT REPORT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Message -->
+    <div class="status-message" id="status-message"></div>
+
+    <script>
+        // Base values
+        const baseValues = {
+            cash: 245876,
+            burn: 45200,
+            risk: 'medium',
+            runway: 5.4
+        };
+
+        // Current simulation values
+        let simulationValues = { ...baseValues };
+
+        // Initialize sliders
+        const sliders = {
+            delay: document.getElementById('delay-slider'),
+            discount: document.getElementById('discount-slider'),
+            inventory: document.getElementById('inventory-slider'),
+            expense: document.getElementById('expense-slider')
+        };
+
+        const displayValues = {
+            delay: document.getElementById('delay-value'),
+            discount: document.getElementById('discount-value'),
+            inventory: document.getElementById('inventory-value'),
+            expense: document.getElementById('expense-value')
+        };
+
+        // Results elements
+        const resultElements = {
+            cash: document.getElementById('sim-cash-value'),
+            risk: document.getElementById('sim-risk-value'),
+            runway: document.getElementById('sim-runway-value'),
+            impact: document.getElementById('sim-impact-value'),
+            change: {
+                cash: document.getElementById('cash-change'),
+                risk: document.getElementById('risk-change'),
+                runway: document.getElementById('runway-change'),
+                impact: document.getElementById('impact-change')
+            }
+        };
+
+        // Visualization elements
+        const vizElements = {
+            base: document.getElementById('viz-base'),
+            sim: document.getElementById('viz-sim'),
+            baseValue: document.getElementById('viz-base-value'),
+            simValue: document.getElementById('viz-sim-value')
+        };
+
+        // Status message
+        const statusMessage = document.getElementById('status-message');
+
+        // Update slider displays
+        function updateSliderDisplays() {
+            displayValues.delay.textContent = `${sliders.delay.value} days`;
+            displayValues.discount.textContent = `${sliders.discount.value}%`;
+            displayValues.inventory.textContent = `${sliders.inventory.value} days`;
+            
+            const expenseVal = parseInt(sliders.expense.value);
+            displayValues.expense.textContent = `${expenseVal >= 0 ? '+' : ''}${expenseVal}%`;
+        }
+
+        // Calculate simulation impact
+        function calculateImpact() {
+            const delay = parseInt(sliders.delay.value);
+            const discount = parseFloat(sliders.discount.value);
+            const inventory = parseInt(sliders.inventory.value);
+            const expense = parseInt(sliders.expense.value);
+            
+            // Base calculations
+            let cashImpact = 0;
+            let riskChange = 0;
+            
+            // Payment delay impact (longer delay = negative cash impact)
+            const delayImpact = (delay - 45) * 1000; // $1000 per day change from baseline
+            cashImpact += delayImpact;
+            riskChange += (delay - 45) * 0.2; // 0.2 risk points per day
+            
+            // Discount impact (discount reduces cash but may improve collection)
+            const discountImpact = -baseValues.cash * (discount / 100) * 0.3; // Assume 30% take rate
+            cashImpact += discountImpact;
+            riskChange -= discount * 0.1; // Discount reduces risk
+            
+            // Inventory impact (longer delay reduces cash tied up)
+            const inventoryImpact = (30 - inventory) * 500; // $500 per day difference from baseline
+            cashImpact += inventoryImpact;
+            riskChange += (inventory - 30) * 0.05; // Longer delay increases risk slightly
+            
+            // Expense impact
+            const expenseImpact = -baseValues.burn * (expense / 100);
+            cashImpact += expenseImpact;
+            riskChange += expense * 0.15; // Expense changes affect risk
+            
+            // Calculate new values
+            const newCash = baseValues.cash + cashImpact;
+            const newBurn = baseValues.burn * (1 + expense / 100);
+            const newRunway = newCash / (newBurn / 30); // Days runway
+            
+            // Determine risk level
+            let newRiskLevel;
+            let newRiskClass;
+            const totalRisk = 50 + riskChange; // Start at 50 (medium)
+            
+            if (totalRisk < 40) {
+                newRiskLevel = 'LOW';
+                newRiskClass = 'risk-low';
+            } else if (totalRisk < 70) {
+                newRiskLevel = 'MEDIUM';
+                newRiskClass = 'risk-medium';
+            } else {
+                newRiskLevel = 'HIGH';
+                newRiskClass = 'risk-high';
+            }
+            
+            // Update simulation values
+            simulationValues = {
+                cash: Math.max(0, newCash),
+                burn: newBurn,
+                risk: newRiskLevel.toLowerCase(),
+                runway: Math.max(0, newRunway / 30) // Convert to months
+            };
+            
+            // Update displays
+            updateResultsDisplay(cashImpact, newRiskLevel, newRiskClass);
+            updateVisualization();
+        }
+
+        // Update results display
+        function updateResultsDisplay(cashImpact, newRiskLevel, newRiskClass) {
+            // Format currency
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+            
+            // Update cash
+            resultElements.cash.textContent = formatter.format(simulationValues.cash);
+            const cashChangePct = ((simulationValues.cash - baseValues.cash) / baseValues.cash * 100).toFixed(1);
+            const cashChangeClass = cashChangePct >= 0 ? 'change-positive' : 'change-negative';
+            resultElements.change.cash.innerHTML = `<span class="${cashChangeClass}">${cashChangePct >= 0 ? '+' : ''}${formatter.format(simulationValues.cash - baseValues.cash)} (${cashChangePct >= 0 ? '+' : ''}${cashChangePct}%)</span>`;
+            
+            // Update risk
+            resultElements.risk.textContent = newRiskLevel;
+            resultElements.risk.className = `risk-indicator ${newRiskClass}`;
+            resultElements.change.risk.textContent = newRiskLevel !== 'MEDIUM' ? `Changed from MEDIUM` : 'No change';
+            
+            // Update runway
+            resultElements.runway.textContent = simulationValues.runway.toFixed(1) + ' months';
+            const runwayChange = simulationValues.runway - baseValues.runway;
+            resultElements.change.runway.textContent = `${runwayChange >= 0 ? '+' : ''}${runwayChange.toFixed(1)} months`;
+            
+            // Update impact
+            resultElements.impact.textContent = formatter.format(Math.abs(cashImpact));
+            resultElements.change.impact.textContent = cashImpact >= 0 ? 'Positive' : 'Negative';
+            
+            // Highlight significant changes
+            document.getElementById('result-cash').classList.toggle('highlight', Math.abs(cashChangePct) > 5);
+            document.getElementById('result-risk').classList.toggle('highlight', newRiskLevel !== 'MEDIUM');
+        }
+
+        // Update visualization
+        function updateVisualization() {
+            const maxCash = Math.max(baseValues.cash, simulationValues.cash);
+            const scale = 180 / maxCash; // 180px is max height
+            
+            const baseHeight = baseValues.cash * scale;
+            const simHeight = simulationValues.cash * scale;
+            
+            vizElements.base.style.height = `${baseHeight}px`;
+            vizElements.sim.style.height = `${simHeight}px`;
+            
+            vizElements.baseValue.textContent = `$${Math.round(baseValues.cash / 1000)}K`;
+            vizElements.simValue.textContent = `$${Math.round(simulationValues.cash / 1000)}K`;
+        }
+
+        // Show status message
+        function showStatus(message, type = 'info') {
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message show';
+            
+            if (type === 'success') {
+                statusMessage.style.borderColor = 'var(--terminal-green)';
+                statusMessage.style.color = 'var(--terminal-green)';
+                statusMessage.style.boxShadow = '0 0 10px rgba(0, 255, 65, 0.7)';
+            } else if (type === 'error') {
+                statusMessage.style.borderColor = 'var(--danger-red)';
+                statusMessage.style.color = 'var(--danger-red)';
+                statusMessage.style.boxShadow = '0 0 10px rgba(255, 0, 60, 0.7)';
+            } else {
+                statusMessage.style.borderColor = 'var(--accent-neon)';
+                statusMessage.style.color = 'var(--accent-neon)';
+                statusMessage.style.boxShadow = 'var(--glow-green)';
+            }
+            
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        // Recalculate simulation
+        function recalculate() {
+            const recalcButton = document.getElementById('recalc-button');
+            recalcButton.classList.add('recalculating');
+            recalcButton.textContent = 'CALCULATING...';
+            
+            // Simulate calculation delay
+            setTimeout(() => {
+                calculateImpact();
+                recalcButton.classList.remove('recalculating');
+                recalcButton.textContent = 'RECALCULATE';
+                showStatus('Simulation recalculated successfully', 'success');
+            }, 500);
+        }
+
+        // Reset to default
+        function resetToDefault() {
+            sliders.delay.value = 45;
+            sliders.discount.value = 0;
+            sliders.inventory.value = 30;
+            sliders.expense.value = 0;
+            
+            updateSliderDisplays();
+            calculateImpact();
+            showStatus('Reset to default scenario', 'info');
+        }
+
+        // Apply scenario
+        function applyScenario() {
+            showStatus('Scenario applied to financial plan. AI will update recommendations.', 'success');
+            
+            // In a real app, this would trigger API calls
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1500);
+        }
+
+        // Save scenario
+        function saveScenario() {
+            const scenarioName = `Scenario_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}`;
+            showStatus(`Scenario saved as "${scenarioName}"`, 'success');
+        }
+
+        // Export report
+        function exportReport() {
+            showStatus('Generating PDF report...', 'info');
+            
+            setTimeout(() => {
+                showStatus('Report exported successfully', 'success');
+            }, 2000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set initial displays
+            updateSliderDisplays();
+            calculateImpact();
+            
+            // Add event listeners to sliders
+            Object.values(sliders).forEach(slider => {
+                slider.addEventListener('input', () => {
+                    updateSliderDisplays();
+                    calculateImpact();
+                });
+            });
+            
+            // Button event listeners
+            document.getElementById('recalc-button').addEventListener('click', recalculate);
+            document.getElementById('reset-scenario').addEventListener('click', resetToDefault);
+            document.getElementById('apply-scenario').addEventListener('click', applyScenario);
+            document.getElementById('save-scenario').addEventListener('click', saveScenario);
+            document.getElementById('export-scenario').addEventListener('click', exportReport);
+            
+            // Navigation active state
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function() {
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Auto-recalculate every 30 seconds if values change
+            let lastValues = JSON.stringify(Array.from(Object.values(sliders).map(s => s.value)));
+            setInterval(() => {
+                const currentValues = JSON.stringify(Array.from(Object.values(sliders).map(s => s.value)));
+                if (currentValues !== lastValues) {
+                    lastValues = currentValues;
+                    calculateImpact();
+                }
+            }, 30000);
+        });
+    </script>
+</body>
+</html>
